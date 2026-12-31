@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Gəncə TV</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0e161d; color: #fff; }
+html.box, html.box body { background: transparent; }
+html.box video { visibility: hidden; }
+body { font-family: Roboto, "Noto Sans", "Segoe UI", Arial, sans-serif; font-size: 24px; font-size: 3vh; line-height: 1.2; }
+video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.off { display: none !important; }
+
+.logo { display: inline-block; vertical-align: middle; white-space: nowrap; font-weight: bold; }
+.logo svg { display: inline-block; vertical-align: middle; width: 1.9em; height: 1.9em; margin-right: .4em; }
+.logo span { vertical-align: middle; }
+
+#splash { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #0e161d; text-align: center; }
+#splash .logo { margin-top: 36vh; font-size: 9vh; }
+#splash p { margin-top: 5vh; color: #b9c6cf; font-size: 3.6vh; }
+
+#panel { position: absolute; left: 0; top: 0; width: 62%; height: 100%; background: #0e161d; background: rgba(14,22,29,.96); padding: 4.5vh 3vw 0 4vw; }
+#top { height: 7vh; font-size: 4vh; }
+#clock { float: right; font-size: 4.6vh; line-height: 7vh; color: #dfe7ec; }
+#cat { margin-top: 2.2vh; height: 9vh; line-height: 9vh; font-size: 5vh; font-weight: bold; white-space: nowrap; overflow: hidden; }
+#cat i { font-style: normal; color: #ff8a5c; padding: 0 .5em 0 0; cursor: pointer; font-size: .8em; }
+#cat i + b + i { padding: 0 0 0 .5em; }
+#list { height: 63vh; margin-top: 1vh; }
+.row { height: 9vh; line-height: 9vh; padding: 0 1.4vw; font-size: 4.7vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.row .n { display: inline-block; width: 5.4vw; color: #9fb0bb; font-size: .82em; }
+.row .s { float: right; font-size: .62em; color: #9fb0bb; }
+.row.bad { color: #8697a2; }
+.row.sel { background: #c4481f; color: #fff; font-weight: bold; }
+.row.sel .n, .row.sel .s { color: #ffe3d6; }
+#help { position: absolute; left: 4vw; bottom: 3.6vh; font-size: 3vh; color: #b9c6cf; white-space: nowrap; }
+#help span { margin-right: 1.5vw; } #help b { color: #fff; } #help b[data-a] { cursor: pointer; padding: 1vh .35vw; }
+
+#bar { position: absolute; left: 4vw; right: 4vw; bottom: 6vh; background: #0e161d; background: rgba(14,22,29,.92); padding: 2.6vh 2.4vw; }
+#bar .t { font-size: 6vh; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bar .t em { font-style: normal; color: #ff8a5c; margin-right: .5em; }
+#bar .m { font-size: 3.5vh; margin-top: .8vh; color: #dfe7ec; }
+#bar .logo { float: right; font-size: 3.4vh; margin-top: 2.4vh; }
+#num { position: absolute; right: 4vw; top: 5vh; background: #0e161d; background: rgba(14,22,29,.92); padding: 1vh 2vw; font-size: 11vh; font-weight: bold; }
+</style>
+</head>
+<body>
+<video id="v" playsinline></video>
+<div id="panel" class="off">
+  <div id="top"><div id="clock"></div><span class="logo" data-logo></span></div>
+  <div id="cat"></div>
+  <div id="list"></div>
+  <div id="help"><span><b data-a="p-">&#9650;</b><b data-a="p+">&#9660;</b> Kanal</span><span><b data-a="37">&#9664;</b><b data-a="39">&#9654;</b> Bölmə</span><span><b>OK</b> Bax</span><span><b>Geri</b> Bağla</span></div>
+</div>
+<div id="bar" class="off"></div>
+<div id="num" class="off"></div>
+<div id="splash"><span class="logo" data-logo></span><p id="msg">Kanallar yüklənir</p></div>
+<script src="hls.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var BOX = window.TVBox || null, ROWS = 7;
+  var LIST = BOX ? "https://raw.githubusercontent.com/nihadishi/iptv/main/all.m3u" : "all.m3u";
+  var SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M12 94V46C12 26 28 13 50 4c22 9 38 22 38 42v48z" fill="#d2542a"/><path d="M23 84V49c0-14 11-23 27-30 16 7 27 16 27 30v35z" fill="#0e161d"/><path d="M41 42.5v29a2.6 2.6 0 0 0 4 2.2l22.300-14.500a2.600 2.600 0 0 0 0-4.400L45 40.300a2.600 2.600 0 0 0-4 2.200z" fill="#fff6ea"/></svg>';
+  var NAMES = {
+    "ATV Azad": "ATV", "ATV (Turkiye)": "ATV (Türkiyə)", "Kanal D (Turkiye)": "Kanal D", "Star TV (Turkiye)": "Star TV", "TV8 (Turkiye)": "TV8",
+    "NOW": "NOW TV", "CNN Turk": "CNN Türk", "Haberturk TV": "Habertürk", "NTV (Turkiye)": "NTV (Türkiyə)", "TRT Muzik": "TRT Müzik", "TRT Turk": "TRT Türk",
+    "TRT Cocuk": "TRT Çocuk", "Minika Cocuk": "Minika Çocuk", "PowerTurk Slow": "PowerTürk Slow", "PowerTurk TV": "PowerTürk TV", "Sozcu TV": "Sözcü TV", "Halk TV SD": "Halk TV",
+    "Channel One (Russia)": "Birinci kanal (Rusiya)", "Russia-1 HD": "Rossiya 1", "NTV (Russia) HD": "NTV (Rusiya)", "Russia-K HD": "Rossiya K (mədəniyyət)", "Russia-24 HD": "Rossiya 24",
+    "TNT (Russia) HD": "TNT", "TV Centr": "TV Mərkəz", "Zvezda HD": "Zvezda", "Carousel": "Karusel (uşaq)", "KVN TV": "KVN", "Dacha": "Daça (bağ-bostan)", "Rybalka": "Balıqçılıq",
+    "WildEarth": "Vəhşi təbiət", "Space Live powered by sen": "Kosmosdan canlı", "History Hit": "Tarix", "Stingray Flashback 70's": "70-ci illərin mahnıları",
+    "Stingray Everything '80s": "80-ci illərin mahnıları", "Stingray Jukebox Oldies": "Köhnə hitlər", "Stingray Classica": "Klassik musiqi", "Stingray Naturescape": "Təbiət mənzərələri"
+  };
+  function $(id) { return document.getElementById(id); }
+  var v = $("v"), panel = $("panel"), elCat = $("cat"), elList = $("list"), bar = $("bar"), num = $("num"), splash = $("splash");
+  var cats = [], cat = 0, idx = 0, open = false, ready = false, born = new Date().getTime();
+  var now = null, nowCat = 0, nowIdx = 0, hls = null, token = 0, timer = null, barTimer = null, goTimer = null, bad = {}, skips = 0;
+  var typed = "", typeTimer = null, seen = 0, still = 0, revive = null;
+
+  function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, s) { try { window.localStorage.setItem(k, s); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function vis(el, on) { el.className = on ? "" : "off"; }
+  // Aparatın saat qurşağı səhv olsa da Bakı vaxtı düz göstərilir (UTC+4)
+  function clock() { var d = new Date(new Date().getTime() + 4 * 3600000), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+
+  var i, logos = document.querySelectorAll("[data-logo]"), LOGO = SVG + "<span>Gəncə TV</span>";
+  for (i = 0; i < logos.length; i++) logos[i].innerHTML = LOGO;
+  setInterval(function () { $("clock").innerHTML = clock(); }, 5000); $("clock").innerHTML = clock();
+
+  function parse(t) {
+    var L = t.split(/\r?\n/), by = {}, out = [], cur = null, n = 0, i, j, l, m, g, raw;
+    for (i = 0; i < L.length; i++) {
+      l = L[i].replace(/^\s+|\s+$/g, "");
+      if (l.indexOf("#EXTINF") === 0) {
+        m = /group-title="([^"]*)"/.exec(l); raw = l.slice(l.lastIndexOf(",") + 1);
+        cur = { g: (m && m[1]) || "Digər", raw: raw, name: NAMES.hasOwnProperty(raw) ? NAMES[raw] : raw };
+      } else if (l && l.charAt(0) !== "#" && cur) {
+        cur.url = l; g = cur.g;
+        if (!by[g]) { by[g] = { name: g, list: [] }; out.push(by[g]); }
+        by[g].list.push(cur); cur = null;
+      }
+    }
+    for (i = 0; i < out.length; i++) for (j = 0; j < out[i].list.length; j++) out[i].list[j].no = ++n;
+    return out;
+  }
+
+  function draw() {
+    vis(panel, open);
+    if (!open || !cats.length) return;
+    var list = cats[cat].list, f = idx - Math.floor(ROWS / 2), h = "", i, c, s;
+    if (f > list.length - ROWS) f = list.length - ROWS;
+    if (f < 0) f = 0;
+    elCat.innerHTML = '<i data-a="37">&#9664;</i><b>' + esc(cats[cat].name) + '</b><i data-a="39">&#9654;</i>';
+    for (i = f; i < list.length && i < f + ROWS; i++) {
+      c = list[i];
+      s = now && now.url === c.url && !bad[c.url] ? "indi gedir" : bad[c.url] ? "açılmır" : "";
+      h += '<div class="row' + (i === idx ? " sel" : "") + (bad[c.url] ? " bad" : "") + '" data-i="' + i + '">' + (s ? '<span class="s">' + s + "</span>" : "") +
+        '<span class="n">' + c.no + "</span>" + esc(c.name) + "</div>";
+    }
+    elList.innerHTML = h;
+  }
+
+  function say(c, text, ms) {
+    clearTimeout(barTimer);
+    bar.innerHTML = '<span class="logo">' + LOGO + '</span><div class="t">' + (c ? "<em>" + c.no + "</em>" + esc(c.name) : "Gəncə TV") + '</div><div class="m">' + text + "</div>";
+    vis(bar, !open);
+    if (ms) barTimer = setTimeout(function () { vis(bar, false); }, ms);
+  }
+  function hint() { return clock() + " &nbsp; &#9650; &#9660; kanalı dəyişir &nbsp; OK siyahını açır"; }
+
+  function stop() {
+    clearTimeout(timer); revive = null;
+    if (BOX) BOX.stop();
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+  }
+  function ways() {
+    var w = [], js = window.Hls && window.Hls.isSupported();
+    if (BOX) { w.push("box"); if (js) w.push("js"); return w; }
+    if (v.canPlayType("application/vnd.apple.mpegurl") || v.canPlayType("application/x-mpegURL")) w.push("native");
+    if (js) w.push("js");
+    return w.length ? w : ["native"];
+  }
+
+  // dir: ▲▼ ilə gəlinibsə istiqamət, siyahıdan seçilibsə 0
+  function play(c, cI, iI, dir) {
+    var t = ++token, w = ways(), step = 0;
+    clearTimeout(goTimer);
+    now = c; nowCat = cI; nowIdx = iI;
+    put("tv-last", c.g + "\n" + c.raw);
+    say(c, "Açılır, gözləyin");
+    draw();
+    function go() {
+      if (t !== token) return;
+      stop();
+      if (step >= w.length) return fail();
+      var how = w[step++], done = false;
+      document.documentElement.className = how === "box" ? "box" : "";
+      function next() { if (!done && t === token) { done = true; go(); } }
+      function again() { step = 0; goTimer = setTimeout(go, 2000); }
+      function playing() {
+        if (t !== token) return;
+        done = true; skips = 0; clearTimeout(timer);
+        still = 0; revive = again;
+        if (bad[c.url]) { delete bad[c.url]; }
+        draw(); say(c, hint(), 6000);
+      }
+      timer = setTimeout(next, step === 1 ? 12000 : 9000);
+      if (how === "box") {
+        window.tvEvent = function (id, name) {
+          if (id !== t || t !== token) return;
+          if (name === "playing") playing(); else if (!done) next(); else again();
+        };
+        BOX.play(c.url, t);
+        return;
+      }
+      v.onerror = function () { if (how === "native") { if (!done) next(); else again(); } };
+      v.onplaying = playing;
+      if (how === "native") v.src = c.url;
+      else {
+        hls = new window.Hls({ maxBufferLength: 20, backBufferLength: 10, capLevelToPlayerSize: true });
+        hls.on(window.Hls.Events.ERROR, function (e, d) {
+          if (!d.fatal || t !== token) return;
+          if (!done) next();
+          else if (d.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+          else again();
+        });
+        hls.loadSource(c.url); hls.attachMedia(v);
+      }
+      var p = v.play();
+      if (p && p["catch"]) p["catch"](function (e) {
+        if (e && e.name === "NotAllowedError" && t === token) { clearTimeout(timer); done = true; say(c, "Başlamaq üçün OK basın"); }
+      });
+    }
+    function fail() {
+      bad[c.url] = 1; draw();
+      if (dir && skips < 8) {
+        skips++; say(c, "Bu kanal indi açılmır, növbətiyə keçirik");
+        goTimer = setTimeout(function () { if (t === token && !open) zap(dir); }, 1500);
+      } else {
+        skips = 0; say(c, "Bu kanal indi açılmır, başqasını seçin");
+        goTimer = setTimeout(function () { if (t === token && !open) show(true); }, 2500);
+      }
+    }
+    go();
+  }
+
+  // Şəkil 10 saniyə donub qalsa, kanala özü yenidən qoşulur
+  if (!BOX) setInterval(function () {
+    var f = revive;
+    if (!f || v.paused) { still = 0; return; }
+    if (v.currentTime !== seen) { seen = v.currentTime; still = 0; return; }
+    if (++still >= 10) { still = 0; revive = null; say(now, "Yayım dondu, yenidən qoşulur"); f(); }
+  }, 1000);
+  // Brauzerin çərçivəsi görünməsin deyə ilk düymədə tam ekrana keçir
+  function full() {
+    var d = document, e = d.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+    if (BOX || !f || d.fullscreenElement || d.webkitFullscreenElement || window.innerHeight >= window.screen.height - 4) return;
+    try { var q = f.call(e); if (q && q["catch"]) q["catch"](function () {}); } catch (x) {}
+  }
+
+  function zap(d) {
+    var l = cats[nowCat].list, i = (nowIdx + d + l.length) % l.length;
+    cat = nowCat; idx = i; play(l[i], nowCat, i, d);
+  }
+  function show(o) {
+    open = o;
+    if (o) { vis(bar, false); if (now) { cat = nowCat; idx = nowIdx; } }
+    draw();
+  }
+  function choose() {
+    var c = cats[cat].list[idx];
+    open = false; skips = 0;
+    if (now && now.url === c.url && !bad[c.url]) { nowCat = cat; nowIdx = idx; now = c; draw(); if (!BOX && v.paused) v.play(); say(c, hint(), 6000); return; }
+    play(c, cat, idx, 0);
+  }
+
+  function digit(n) {
+    if (typed.length > 2) typed = "";
+    typed += n; num.innerHTML = typed; vis(num, true);
+    clearTimeout(typeTimer); typeTimer = setTimeout(jump, 1700);
+  }
+  function jump() {
+    var want = +typed, i, j;
+    clearTimeout(typeTimer); typed = ""; vis(num, false);
+    for (i = 0; i < cats.length; i++) for (j = 0; j < cats[i].list.length; j++)
+      if (cats[i].list[j].no === want) { cat = i; idx = j; choose(); return; }
+    if (!open) say(now, want + " nömrəli kanal yoxdur", 3000);
+  }
+
+  function key(e) {
+    var k = e.keyCode, n = e.key, len;
+    if (!cats.length || !ready) return;
+    if (k === 13) full();
+    var up = k === 38 || k === 33 || k === 427 || n === "ChannelUp", down = k === 40 || k === 34 || k === 428 || n === "ChannelDown";
+    if (k >= 48 && k <= 57) digit(k - 48);
+    else if (k >= 96 && k <= 105) digit(k - 96);
+    else if (up || down) {
+      if (open) { len = cats[cat].list.length; idx = (idx + (up ? -1 : 1) + len) % len; draw(); } else { skips = 0; zap(up ? -1 : 1); }
+    }
+    else if (k === 37 || k === 39) {
+      if (!open) show(true);
+      else { cat = (cat + (k === 37 ? -1 : 1) + cats.length) % cats.length; idx = now && nowCat === cat ? nowIdx : 0; draw(); }
+    }
+    else if (k === 13 || k === 32) {
+      if (typed) jump();
+      else if (open) choose();
+      else if (!BOX && v.paused && now && !bad[now.url]) { v.play(); say(now, hint(), 6000); }
+      else show(true);
+    }
+    else if (k === 8 || k === 27 || k === 461 || k === 10009 || n === "GoBack" || n === "BrowserBack") { if (!open) show(true); else if (now) show(false); }
+    else return;
+    e.preventDefault();
+  }
+  document.addEventListener("keydown", key);
+  window.tvKey = function (k) { key({ keyCode: k, key: "", preventDefault: function () {} }); };
+  window.tvPause = function () { clearTimeout(goTimer); if (now) { token++; stop(); } };
+  window.tvResume = function () { if (now) play(now, nowCat, nowIdx, 0); };
+
+  panel.addEventListener("click", function (e) {
+    var t = e.target, a;
+    while (t && t !== panel && !(t.getAttribute("data-a") || t.getAttribute("data-i"))) t = t.parentNode;
+    if (!t || t === panel) return;
+    full();
+    if ((a = t.getAttribute("data-a")) === "p-" || a === "p+") {
+      idx = Math.max(0, Math.min(cats[cat].list.length - 1, idx + (a === "p+" ? ROWS : -ROWS))); draw();
+    }
+    else if (a) window.tvKey(+a);
+    else { idx = +t.getAttribute("data-i"); choose(); }
+  });
+  panel.addEventListener("wheel", function (e) { window.tvKey(e.deltaY > 0 ? 40 : 38); });
+  v.addEventListener("click", function () { if (now) show(!open); });
+  if (!BOX) try {
+    window.history.pushState(1, "");
+    window.addEventListener("popstate", function () { window.history.pushState(1, ""); window.tvKey(27); });
+  } catch (e) {}
+
+  function start(text) {
+    var last = (get("tv-last") || "").split("\n"), i, j, l;
+    cats = parse(text);
+    if (!cats.length) return nolist();
+    put("tv-list", text);
+    for (i = 0; i < cats.length; i++) if (cats[i].name === last[0]) {
+      l = cats[i].list;
+      for (j = 0; j < l.length; j++) if (l[j].raw === last[1]) { cat = i; idx = j; }
+    }
+    setTimeout(function () {
+      ready = true; splash.className = "off";
+      choose();
+    }, Math.max(0, 1600 - (new Date().getTime() - born)));
+  }
+  var local = false;
+  function nolist() {
+    var old = get("tv-list");
+    if (old && !cats.length) { put("tv-list", ""); return start(old); }
+    if (BOX && !local) { local = true; return load("all.m3u"); }
+    $("msg").innerHTML = "Siyahı yüklənmədi. İnterneti yoxlayıb proqramı yenidən açın";
+  }
+  function load(u) {
+    var x = new XMLHttpRequest(), ended = false;
+    function no() { if (!ended) { ended = true; nolist(); } }
+    x.open("GET", local ? u : u + "?t=" + Math.floor(new Date().getTime() / 600000), true);
+    x.timeout = 12000;
+    x.onload = function () {
+      if (ended) return;
+      if ((x.status >= 200 && x.status < 300 || local) && x.responseText.indexOf("#EXTM3U") === 0) { ended = true; start(x.responseText); } else no();
+    };
+    x.onerror = x.ontimeout = no;
+    x.send();
+  }
+  load(LIST);
+})();
+</script>
+</body>
+</html>
