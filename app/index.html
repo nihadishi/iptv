@@ -74,6 +74,7 @@ svg { display: inline-block; vertical-align: middle; }
 #bar .no { float: left; min-width: 13vh; height: 13vh; line-height: 13vh; margin-right: 2vw; padding: 0 1vw; text-align: center; font-size: 7.4vh; font-weight: bold; background: #d24a20; border-radius: 1.6vh; }
 #bar .r { float: right; text-align: right; margin-left: 2vw; }
 #bar .r .ck { font-size: 7vh; line-height: 7.6vh; font-weight: bold; }
+#bar .r .air { margin-right: 1.8vw; font-size: 5vh; font-weight: normal; color: #e6ebef; }
 #bar .r .net { font-size: 3.3vh; line-height: 5vh; }
 #bar .t { font-size: 6.2vh; line-height: 7.6vh; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bar .m { font-size: 3.3vh; line-height: 5vh; color: #c3ccd3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -97,7 +98,7 @@ svg { display: inline-block; vertical-align: middle; }
 .it span { display: block; margin-top: .3vh; font-size: 2.8vh; line-height: 3.2vh; color: #a9b5be; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .it.sel { background: #d24a20; } .it.sel span { color: #fff; }
 .it.few { height: 8.6vh; padding-top: .5vh; padding-bottom: .4vh; }
-#menu small { position: absolute; left: 3.6vw; bottom: 3.4vh; font-size: 2.5vh; color: #a9b5be; }
+#menu small { position: absolute; left: 3.6vw; bottom: 2.4vh; font-size: 2.3vh; line-height: 2.9vh; white-space: nowrap; color: #a9b5be; }
 #bar .m b { color: #fff; } #bar .m + .m { line-height: 4.4vh; font-size: 3vh; color: #a9b5be; }
 #bar.three .no { height: 17.2vh; line-height: 17.2vh; }
 #ask { position: absolute; left: 50%; top: 50%; z-index: 30; width: 64vw; margin-left: -32vw; -webkit-transform: translateY(-50%); transform: translateY(-50%); padding: 5vh 4vw; border-radius: 2.4vh; background: #1a222b; text-align: center; }
@@ -125,7 +126,7 @@ svg { display: inline-block; vertical-align: middle; }
 <script>
 (function () {
   "use strict";
-  var BOX = window.TVBox || null, ROWS = 7, VER = "3.5";
+  var BOX = window.TVBox || null, ROWS = 7, VER = "3.5.1";
   var LIST = BOX ? "https://raw.githubusercontent.com/nihadishi/iptv/main/all.m3u" : "all.m3u";
   var LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 8 6 46c-3 2.600-1.200 7.500 2.800 7.500H15V84c0 4.400 3.600 8 8 8h54c4.400 0 8-3.600 8-8V53.500h6.200c4 0 5.800-4.900 2.800-7.500z" fill="#e0562b"/><path d="M41 45.500v28a3 3 0 0 0 4.600 2.500l22-14a3 3 0 0 0 0-5l-22-14a3 3 0 0 0-4.600 2.500z" fill="#fff6ea"/></svg>';
   var NAMES = {
@@ -181,6 +182,25 @@ svg { display: inline-block; vertical-align: middle; }
     var l = level(), k = rate();
     return '<span class="net n' + l + '"><u></u><u></u><u></u><u></u><b>' + (l === 0 ? "İnternet yoxdur" : k < 0 ? "İnternet" : mbit(k)) + "</b></span>";
   }
+
+  /* ---------- Gəncədə hava (Open-Meteo, CC BY 4.0) ---------- */
+  var air = null, airTimer = null;
+  function sky(c, day) {
+    return c <= 1 ? (day ? "☀️" : "🌙") : c === 2 ? (day ? "⛅" : "☁️") : c === 3 ? "☁️" : c === 45 || c === 48 ? "🌫️" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "❄️" : c >= 95 ? "⛈️" : c >= 51 ? "🌧️" : "☁️";
+  }
+  function readAir(t) {
+    try { var o = JSON.parse(t), c = o.current; if (c && typeof c.temperature_2m === "number") { air = { t: Math.round(c.temperature_2m), i: sky(+c.weather_code, +c.is_day !== 0), at: o.at || Date.now() }; c = { current: c, at: air.at }; return JSON.stringify(c); } } catch (e) {}
+    return "";
+  }
+  function weather() {
+    clearTimeout(airTimer);
+    load("https://api.open-meteo.com/v1/forecast?latitude=40.6828&longitude=46.3606&current=temperature_2m,weather_code,is_day", function (t) {
+      var k = readAir(t); if (k) { put("tv-air", k); drawBar(); }
+      airTimer = setTimeout(weather, k ? 30 * 60000 : 5 * 60000);
+    });
+  }
+  // 3 saatdan köhnə temperatur göstərilmir
+  function airHtml() { return air && Date.now() - air.at < 3 * 3600000 ? '<span class="air">' + air.i + " " + (air.t === 0 ? 0 : air.t) + "°C</span>" : ""; }
 
   /* ---------- Siyahı ---------- */
   function parse(t) {
@@ -353,7 +373,7 @@ svg { display: inline-block; vertical-align: middle; }
     if (!on) return;
     var a = shows(now, 2), p = a.length && a[0][0] <= Date.now() ? a[0] : null, nx = p ? a[1] : a[0], where = esc(cats[nowCat] ? cats[nowCat].name : now.g) + (sleepAt ? " &nbsp;·&nbsp; Yuxu taymeri " + clock(sleepAt) : "");
     bar.className = a.length ? "three" : "";
-    html(bar, '<div class="no">' + now.no + '</div><div class="r"><div class="ck">' + clock() + "</div>" + net() + '</div><div class="t">' + esc(now.name) + "</div>" +
+    html(bar, '<div class="no">' + now.no + '</div><div class="r"><div class="ck">' + airHtml() + clock() + "</div>" + net() + '</div><div class="t">' + esc(now.name) + "</div>" +
       (a.length ? '<div class="m">' + (p ? "İndi: <b>" + esc(p[2]) + "</b>" : where) + '</div><div class="m">' + (nx ? "Sonra " + clock(nx[0]) + ": " + esc(nx[2]) : where) + "</div>" : '<div class="m">' + where + "</div>") + (p ? part(p) : ""));
   }
   function showBar(ms) { clearTimeout(barTimer); barOn = true; drawBar(); barTimer = setTimeout(function () { barOn = false; drawBar(); }, ms); }
@@ -605,7 +625,7 @@ svg { display: inline-block; vertical-align: middle; }
     if (mi >= a.length) mi = a.length - 1;
     for (i = 0; i < all.length; i++) n += all[i].list.length;
     for (i = 0; i < a.length; i++) h += '<div class="it' + (i === mi ? " sel" : "") + (a.length > 8 ? " few" : "") + '" data-m="' + i + '"><b>' + a[i][0] + "</b><span>" + a[i][1] + "</span></div>";
-    html(menu, h + "<small>" + n + " kanal &nbsp;·&nbsp; versiya " + VER + (BOX && BOX.bootLog && BOX.bootLog() ? " &nbsp;·&nbsp; yanma " + esc(BOX.bootLog()).slice(0, 60) : "") + "</small>");
+    html(menu, h + "<small>" + n + " kanal &nbsp;·&nbsp; hava: Open-Meteo &nbsp;·&nbsp; versiya " + VER + (BOX && BOX.bootLog && BOX.bootLog() ? "<br>yanma " + esc(BOX.bootLog()).slice(0, 48) : "") + "</small>");
   }
   function openMenu() { menuFrom = open; menuOn = true; mi = 0; changed = false; speedText = phase === "test" ? speedText : "Təxminən 7 saniyə çəkir"; drawMenu(); draw(); drawBar(); drawCard(); weak(false); }
   function closeMenu() {
@@ -716,6 +736,7 @@ svg { display: inline-block; vertical-align: middle; }
     else if (BOX) load("all.m3u", function (t) { if (use(t)) begin(); });
     refresh(function (ok) { if (!ok && !cats.length) $("msg").innerHTML = "İnternet gözlənilir. Qayıdanda özü açılacaq"; });
   }
+  readAir(get("tv-air") || ""); airTimer = setTimeout(weather, 12000);
   readLogos(); first(); guideConfig();
 })();
 </script>
