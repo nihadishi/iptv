@@ -1,0 +1,25 @@
+# Verilişlər proqramının ayarı. Proqram bunu GitHub-dan oxuyur, ona görə uzaqdan dəyişmək olar.
+# src|XMLTV ünvanı (.xml və ya .xml.gz)
+src|https://raw.githubusercontent.com/mammadow/az-tr-iptv/main/dist/epg.xml.gz
+# map|bizim kanal|mənbədəki adı (fərqli olanda)
+map|NOW.tr|NOWTV.tr
+map|A2TV.tr|A2.tr
+map|KRT.tr|KRTTV.tr
+map|Friday.ru|Pyatnitsa.ru
+map|Carousel.ru|Karusel.ru
+map|RBKTV.ru|RBK.ru
+# say|rusca ad|azərbaycanca (yalnız .az kanalları üçün)
+say|Документальный фильм|Sənədli film
+say|Художественный фильм|Bədii film
+say|Новости|Xəbərlər
+say|AzTV1 новости|AzTV xəbərləri
+say|AzTV1 спорт|AzTV idman
+say|Региональные новости|Regional xəbərlər
+say|Это утро|Bu səhər
+say|К полудню|Günortaya doğru
+say|К вечеру|Axşama doğru
+say|Пульс дня|Günün nəbzi
+say|Итог…|Yekun
+say|Голос Родины|Vətənin səsi
+say|Казан мангал|Qazan manqal
+say|Почему мир говорит?|Dünya nədən danışır?
