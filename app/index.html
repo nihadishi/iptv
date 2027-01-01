@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Evdəkilərə Salam</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0f141a; color: #f5f2ec; }
+html.box, html.box body { background: transparent; }
+html.box video { visibility: hidden; }
+body { font-family: Roboto, "Noto Sans", "Segoe UI", Arial, sans-serif; font-size: 3vh; line-height: 1.25; }
+video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+video.fill { object-fit: fill; }
+.off { display: none !important; }
+svg { display: inline-block; vertical-align: middle; }
+.k { width: 1.05em; height: 1.05em; margin-top: -.15em; }
+
+.logo { display: inline-block; white-space: nowrap; font-weight: bold; }
+.logo svg { width: 1.9em; height: 1.9em; margin-right: .45em; }
+.logo span { vertical-align: middle; }
+
+/* İnternet göstəricisi: 4 sütun və sürət */
+.net { display: inline-block; white-space: nowrap; font-weight: bold; }
+.net u { display: inline-block; width: .3em; margin-right: .13em; border-radius: .08em; background: #47525c; vertical-align: baseline; }
+.net u:nth-child(1) { height: .3em; } .net u:nth-child(2) { height: .52em; } .net u:nth-child(3) { height: .76em; } .net u:nth-child(4) { height: 1em; }
+.net b { margin-left: .4em; }
+.n1 u:nth-child(-n+1) { background: #ff7b62; } .n2 u:nth-child(-n+2) { background: #ffc145; }
+.n3 u:nth-child(-n+3), .n4 u { background: #57d08e; }
+.n0 b, .n1 b { color: #ff9a86; } .n2 b { color: #ffd27a; } .n3 b, .n4 b { color: #8fe3b4; }
+
+#splash { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 50; background: #0f141a; text-align: center; }
+#splash svg { width: 22vh; height: 22vh; margin-top: 23vh; }
+#splash h1 { font-size: 9vh; margin-top: 3vh; }
+#splash p { margin-top: 2vh; color: #b7c1c9; font-size: 3.8vh; }
+
+#panel { position: absolute; left: 0; top: 0; width: 60%; height: 100%; z-index: 10; padding: 4.5vh 2.4vw 0 3.6vw; background: #0f141a; background: rgba(15,20,26,.95); }
+#top { height: 7vh; line-height: 7vh; font-size: 3.6vh; }
+#top .net { float: right; font-size: 3.2vh; }
+#cat { margin-top: 2.6vh; height: 8vh; line-height: 8vh; white-space: nowrap; overflow: hidden; }
+#cat i { float: left; font-style: normal; width: 7vh; height: 7vh; line-height: 7vh; margin: .5vh 1.2vw 0 0; text-align: center; font-size: 2.6vh; background: #26303a; border-radius: 1.4vh; cursor: pointer; }
+#cat img { float: left; width: 7.6vh; height: 5.7vh; margin: 1.15vh 1vw 0 .4vw; border-radius: .7vh; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+#cat b { font-size: 5vh; } #cat em { font-style: normal; color: #a3afb8; margin-left: 1vw; }
+#list { margin-top: 2vh; height: 63vh; }
+.row { position: relative; height: 9vh; padding-left: 21.6vh; border-radius: 1.4vh; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.lg { display: block; width: 13.4vh; height: 7.6vh; line-height: 7.6vh; border-radius: .9vh; overflow: hidden; text-align: center; background: #26303a; color: #a3afb8; font-weight: bold; font-size: 3vh; }
+.lg img { display: block; width: 100%; height: 100%; }
+.row .lg { position: absolute; left: 7vh; top: .7vh; }
+.row .n { position: absolute; left: 0; top: 0; width: 6vh; line-height: 9vh; text-align: right; color: #96a3ad; font-size: 3vh; }
+.row .s { float: right; margin: 0 1vw 0 1vw; line-height: 9vh; font-size: 2.7vh; color: #a3afb8; }
+.row .s.live { color: #8fe3b4; }
+.row b { display: block; font-size: 4.4vh; line-height: 9vh; font-weight: normal; overflow: hidden; text-overflow: ellipsis; }
+.row p { font-size: 2.8vh; line-height: 3.4vh; color: #a9b5be; overflow: hidden; text-overflow: ellipsis; }
+.row.two b { font-size: 4vh; line-height: 5.1vh; }
+.row .f { color: #ffc145; font-size: 3.4vh; margin-left: .7vw; }
+.row.sel { background: #d24a20; } .row.sel b { color: #fff; font-weight: bold; }
+.row.sel .n, .row.sel .s, .row.sel .f, .row.sel p { color: #fff; }
+
+/* Seçilən kanalın verilişləri */
+#info { position: absolute; left: 62%; right: 2vw; top: 4.5vh; z-index: 9; padding: 2.4vh 1.6vw; border-radius: 2vh; background: #0f141a; background: rgba(15,20,26,.95); }
+#info .lg { float: left; margin-right: 1.2vw; }
+#info h4 { font-size: 3.9vh; line-height: 7.6vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#info div.p { clear: both; margin-top: 1.2vh; padding-left: 5.4vw; position: relative; font-size: 3.1vh; line-height: 3.8vh; color: #c3ccd3; max-height: 7.6vh; overflow: hidden; }
+#info div.p i { position: absolute; left: 0; font-style: normal; color: #96a3ad; }
+#info div.p.now { color: #fff; font-weight: bold; } #info div.p.now i { color: #ff9a6c; }
+.pg { clear: both; height: .7vh; margin-top: 1vh; border-radius: 1vh; background: #33404b; overflow: hidden; } .pg u { display: block; height: 100%; background: #ff7a4a; }
+
+#help { position: absolute; left: 3.6vw; bottom: 3.4vh; font-size: 2.7vh; color: #b7c1c9; white-space: nowrap; }
+#help span { margin-right: 1.4vw; } #help b { color: #fff; margin-right: .3vw; }
+
+/* Kanal dəyişəndə: nömrə, ad, saat, internet */
+#bar { position: absolute; left: 3.6vw; right: 3.6vw; bottom: 5.5vh; z-index: 6; padding: 2.4vh 2vw; border-radius: 2.2vh; background: #0f141a; background: rgba(15,20,26,.93); }
+#bar .no { float: left; min-width: 13vh; height: 13vh; line-height: 13vh; margin-right: 2vw; padding: 0 1vw; text-align: center; font-size: 7.4vh; font-weight: bold; background: #d24a20; border-radius: 1.6vh; }
+#bar .r { float: right; text-align: right; margin-left: 2vw; }
+#bar .r .ck { font-size: 7vh; line-height: 7.6vh; font-weight: bold; }
+#bar .r .net { font-size: 3.3vh; line-height: 5vh; }
+#bar .t { font-size: 6.2vh; line-height: 7.6vh; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bar .m { font-size: 3.3vh; line-height: 5vh; color: #c3ccd3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#num { position: absolute; right: 3.6vw; top: 5vh; z-index: 20; padding: 1.2vh 2.4vw; border-radius: 2vh; background: #d24a20; font-size: 12vh; line-height: 1.1; font-weight: bold; }
+
+/* Yüklənmə və kəsilmə */
+#card { position: absolute; left: 50%; top: 40%; z-index: 5; width: 58vw; margin-left: -29vw; -webkit-transform: translateY(-50%); transform: translateY(-50%); text-align: center; }
+#card .sp { width: 9vh; height: 9vh; margin: 0 auto 3vh; border: 1vh solid #33404b; border-top-color: #ff7a4a; border-radius: 50%; -webkit-animation: sp 1.1s linear infinite; animation: sp 1.1s linear infinite; }
+@-webkit-keyframes sp { to { -webkit-transform: rotate(360deg); } }
+@keyframes sp { to { transform: rotate(360deg); } }
+#card h2 { font-size: 6vh; line-height: 1.2; } #card p { margin-top: 1.2vh; font-size: 3.8vh; color: #c3ccd3; } #card .net { margin-top: 3vh; font-size: 4vh; }
+
+#pill { position: absolute; right: 3.6vw; top: 5vh; z-index: 14; max-width: 70vw; padding: 1.5vh 1.6vw; border-radius: 1.8vh; background: #0f141a; background: rgba(15,20,26,.93); font-size: 3.4vh; }
+#pill .net { margin-left: 1vw; }
+
+#menu { position: absolute; right: 0; top: 0; width: 46%; height: 100%; z-index: 12; padding: 3.6vh 2.4vw 0; background: #0f141a; background: rgba(15,20,26,.97); }
+#menu h3 { font-size: 4.6vh; margin: 0 0 1.6vh 1vw; }
+.it { padding: 1.1vh 1.2vw; border-radius: 1.4vh; cursor: pointer; height: 9.6vh; }
+.it b { display: block; font-size: 3.9vh; line-height: 4.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it span { display: block; margin-top: .3vh; font-size: 2.8vh; line-height: 3.2vh; color: #a9b5be; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it.sel { background: #d24a20; } .it.sel span { color: #fff; }
+#menu small { position: absolute; left: 3.6vw; bottom: 3.4vh; font-size: 2.5vh; color: #a9b5be; }
+#bar .m b { color: #fff; } #bar .m + .m { line-height: 4.4vh; font-size: 3vh; color: #a9b5be; }
+#bar.three .no { height: 17.2vh; line-height: 17.2vh; }
+#ask { position: absolute; left: 50%; top: 50%; z-index: 30; width: 64vw; margin-left: -32vw; -webkit-transform: translateY(-50%); transform: translateY(-50%); padding: 5vh 4vw; border-radius: 2.4vh; background: #1a222b; text-align: center; }
+#ask h2 { font-size: 5.4vh; } #ask p { margin: 2.4vh 0 3.4vh; font-size: 3.5vh; line-height: 4.8vh; color: #c9d2d8; }
+#ask span { display: inline-block; margin: 0 1vw; padding: 1.6vh 2.4vw; border-radius: 1.4vh; background: #33404b; font-size: 3.6vh; font-weight: bold; cursor: pointer; } #ask span.y { background: #d24a20; }
+</style>
+</head>
+<body>
+<video id="v" playsinline></video>
+<div id="card" class="off"></div>
+<div id="bar" class="off"></div>
+<div id="pill" class="off"></div>
+<div id="panel" class="off">
+  <div id="top"><span class="net" id="topnet"></span><span class="logo" id="toplogo"></span></div>
+  <div id="cat"></div>
+  <div id="list"></div>
+  <div id="help"><span><b>OK</b> Bax</span><span><b>&#9664; &#9654;</b> Bölmə</span><span><b><svg class="k" viewBox="0 0 24 24"><path d="M12 4v16L2 12zM22 4v16L12 12z" fill="#fff"/></svg> <svg class="k" viewBox="0 0 24 24"><path d="M2 4v16l10-8zM12 4v16l10-8z" fill="#fff"/></svg></b> Səhifə</span><span><b><svg class="k" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="3" fill="none"/></svg></b> Sevimli, menyu</span></div>
+</div>
+<div id="info" class="off"></div>
+<div id="menu" class="off"></div>
+<div id="ask" class="off"></div>
+<div id="num" class="off"></div>
+<div id="splash"><div id="biglogo"></div><h1>Evdəkilərə Salam</h1><p id="msg"></p></div>
+<script src="hls.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var BOX = window.TVBox || null, ROWS = 7, VER = "3.3.1";
+  var LIST = BOX ? "https://raw.githubusercontent.com/nihadishi/iptv/main/all.m3u" : "all.m3u";
+  var LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 8 6 46c-3 2.600-1.200 7.500 2.800 7.500H15V84c0 4.400 3.600 8 8 8h54c4.400 0 8-3.600 8-8V53.500h6.200c4 0 5.800-4.900 2.800-7.500z" fill="#e0562b"/><path d="M41 45.500v28a3 3 0 0 0 4.600 2.500l22-14a3 3 0 0 0 0-5l-22-14a3 3 0 0 0-4.600 2.500z" fill="#fff6ea"/></svg>';
+  var NAMES = {
+    "ATV Azad": "ATV", "ATV (Turkiye)": "ATV (Türkiyə)", "Kanal D (Turkiye)": "Kanal D", "Star TV (Turkiye)": "Star TV", "TV8 (Turkiye)": "TV8",
+    "NOW": "NOW TV", "CNN Turk": "CNN Türk", "Haberturk TV": "Habertürk", "NTV (Turkiye)": "NTV (Türkiyə)", "TRT Muzik": "TRT Müzik", "TRT Turk": "TRT Türk",
+    "TRT Cocuk": "TRT Çocuk", "Minika Cocuk": "Minika Çocuk", "PowerTurk Slow": "PowerTürk Slow", "PowerTurk TV": "PowerTürk TV", "Sozcu TV": "Sözcü TV", "Halk TV SD": "Halk TV",
+    "Channel One (Russia)": "Birinci kanal (Rusiya)", "Russia-1 HD": "Rossiya 1", "NTV (Russia) HD": "NTV (Rusiya)", "Russia-K HD": "Rossiya K (mədəniyyət)", "Russia-24 HD": "Rossiya 24",
+    "TNT (Russia) HD": "TNT", "TV Centr": "TV Mərkəz", "Zvezda HD": "Zvezda", "Carousel": "Karusel (uşaq)", "KVN TV": "KVN", "Dacha": "Daça (bağ-bostan)", "Rybalka": "Balıqçılıq",
+    "WildEarth": "Vəhşi təbiət", "Space Live powered by sen": "Kosmosdan canlı", "History Hit": "Tarix", "Stingray Flashback 70's": "70-ci illərin mahnıları",
+    "Stingray Everything '80s": "80-ci illərin mahnıları", "Stingray Jukebox Oldies": "Köhnə hitlər", "Stingray Classica": "Klassik musiqi", "Stingray Naturescape": "Təbiət mənzərələri"
+  };
+  var FAV = "Sevimlilər";
+  var FLAG = { "Azərbaycan": "az", "Türk": "tr", "Rus": "ru", "Gürcü": "ge", "Ukrayna": "ua", "Hindistan": "in", "Ərəb": "arab" };
+  function $(id) { return document.getElementById(id); }
+  var v = $("v"), panel = $("panel"), bar = $("bar"), num = $("num"), splash = $("splash"), card = $("card"), pill = $("pill"), menu = $("menu");
+  var all = [], cats = [], cat = 0, idx = 0, open = false, menuOn = false, mi = 0, ready = false, born = Date.now();
+  var now = null, nowCat = 0, nowIdx = 0, prev = null, dir = 0, skips = 0;
+  // phase: "" | load | play | wait | dead | pause | sleep | test
+  var phase = "", token = 0, how = "", tries = 0, waited = 0, hls = null, goTimer = null, barTimer = null, barOn = false, pillTimer = null;
+  var lastPos = -1, moved = 0, frozen = 0, buffering = false, stalls = [], reprobe = null;
+  var samples = [], link = true, netDown = false, autoEco = false;
+  var typed = "", typeTimer = null, sleepAt = 0, sleepMin = 0, sleepWarned = false, speedText = "Təxminən 7 saniyə çəkir", listText = "", testId = 0;
+
+  function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, s) { try { window.localStorage.setItem(k, s); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function vis(el, on) { if (!on) { if (el.className !== "off") el.className = "off"; } else if (el.className === "off") el.className = ""; }
+  function html(el, s) { if (el._h !== s) { el._h = s; el.innerHTML = s; } }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  // Aparatın saat qurşağı səhv olsa da Bakı vaxtı göstərilir (UTC+4)
+  function baku(t) { return new Date((t || Date.now()) + 4 * 3600000); }
+  function clock(t) { var d = baku(t); return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()); }
+  function hello() { var h = baku().getUTCHours(); return h < 5 ? "Xoş gördük" : h < 12 ? "Sabahınız xeyir" : h < 18 ? "Günortanız xeyir" : "Axşamınız xeyir"; }
+
+  var quality = get("tv-q") || "auto", fill = get("tv-fill") === "1", favs = [];
+  try { favs = JSON.parse(get("tv-fav") || "[]"); if (!(favs instanceof Array)) favs = []; } catch (e) { favs = []; }
+  $("toplogo").innerHTML = LOGO + "<span>Evdəkilərə Salam</span>"; $("biglogo").innerHTML = LOGO; $("msg").innerHTML = hello();
+
+  /* ---------- İnternet ---------- */
+  function peak(n) { var m = -1, i; for (i = Math.max(0, samples.length - n); i < samples.length; i++) if (samples[i] > m) m = samples[i]; return m; }
+  // Baxışda son 12 saniyənin ən yaxşısı, açılanda və donanda indiki sürət
+  function rate() { return peak(phase === "play" && frozen < 3 ? 12 : 4); }
+  function mbit(k) { var m = k / 1000; return (m >= 10 ? String(Math.round(m)) : m.toFixed(1).replace(".", ",")) + " Mb/s"; }
+  function stallsIn(ms) { var n = 0, t = Date.now(), i; for (i = 0; i < stalls.length; i++) if (t - stalls[i] < ms) n++; return n; }
+  function level() {
+    var k = rate();
+    if (!link || netDown) return 0;
+    if (frozen >= 3 || stallsIn(60000) > 0) return k >= 3000 ? 2 : 1;
+    if (phase === "play") return k < 0 || (k >= 1500 && k < 3000) ? 3 : k < 1500 ? 2 : 4;
+    return k < 0 ? 2 : k < 700 ? 1 : k < 1500 ? 2 : k < 3000 ? 3 : 4;
+  }
+  function net() {
+    var l = level(), k = rate();
+    return '<span class="net n' + l + '"><u></u><u></u><u></u><u></u><b>' + (l === 0 ? "İnternet yoxdur" : k < 0 ? "İnternet" : mbit(k)) + "</b></span>";
+  }
+
+  /* ---------- Siyahı ---------- */
+  function parse(t) {
+    var L = t.split(/\r?\n/), by = {}, out = [], cur = null, n = 0, i, j, l, m, g, raw, tv, lg;
+    for (i = 0; i < L.length; i++) {
+      l = L[i].replace(/^\s+|\s+$/g, "");
+      if (l.indexOf("#EXTINF") === 0) {
+        m = /group-title="([^"]*)"/.exec(l); tv = /tvg-id="([^"@]*)/.exec(l); lg = /tvg-logo="(https?:[^"]*)"/.exec(l); raw = l.slice(l.lastIndexOf(",") + 1);
+        cur = { tv: tv ? tv[1] : "", logo: lg ? lg[1] : "", g: (m && m[1]) || "Digər", raw: raw, name: NAMES.hasOwnProperty(raw) ? NAMES[raw] : raw };
+      } else if (l && l.charAt(0) !== "#" && cur) {
+        cur.url = l; g = cur.g;
+        if (!by[g]) { by[g] = { name: g, list: [] }; out.push(by[g]); }
+        by[g].list.push(cur); cur = null;
+      }
+    }
+    for (i = 0; i < out.length; i++) for (j = 0; j < out[i].list.length; j++) { out[i].list[j].no = ++n; out[i].list[j].id = out[i].name + "\n" + out[i].list[j].raw; }
+    return out;
+  }
+  function byId(id) { var i, j; for (i = 0; i < all.length; i++) for (j = 0; j < all[i].list.length; j++) if (all[i].list[j].id === id) return all[i].list[j]; return null; }
+  function catOf(name) { for (var i = 0; i < cats.length; i++) if (cats[i].name === name) return i; return -1; }
+  function spot(c, name) { // kanalın yerini tapır: əvvəl həmin bölmədə, sonra öz bölməsində
+    var a = [name, c.g], i, j, k;
+    for (i = 0; i < 2; i++) { k = catOf(a[i]); if (k < 0) continue; for (j = 0; j < cats[k].list.length; j++) if (cats[k].list[j].id === c.id) return [k, j]; }
+    return null;
+  }
+  // Siyahı və ya sevimlilər dəyişəndə baxılan kanal yerində qalır
+  function rebuild() {
+    var nc = cats[nowCat] && cats[nowCat].name, sc = cats[cat] && cats[cat].name, sel = cats[cat] && cats[cat].list[idx], f = [], i, c, p;
+    for (i = 0; i < favs.length; i++) if ((c = byId(favs[i]))) f.push(c);
+    cats = f.length ? [{ name: FAV, list: f, fav: true }].concat(all) : all;
+    if (now) { c = byId(now.id); if (c) now = c; p = spot(now, nc); nowCat = p ? p[0] : 0; nowIdx = p ? p[1] : 0; }
+    p = sel && spot(sel, sc); cat = p ? p[0] : 0; idx = p ? p[1] : 0;
+    draw();
+  }
+  function use(text) {
+    var a;
+    if (!text || text.indexOf("#EXTM3U") !== 0) return false;
+    if (text === listText) return true;
+    a = parse(text); if (!a.length) return false;
+    listText = text; all = a; rebuild(); return true;
+  }
+  function load(u, cb) {
+    var x = new XMLHttpRequest(), ended = false;
+    function end(t) { if (!ended) { ended = true; cb(t); } }
+    x.open("GET", u, true); x.timeout = 30000;
+    x.onload = function () { end(x.status === 200 || (x.status === 0 && x.responseText) ? x.responseText : ""); };
+    x.onerror = x.ontimeout = function () { end(""); };
+    try { x.send(); } catch (e) { end(""); }
+  }
+  var refTimer = null, listAt = "";
+  function refresh(cb) {
+    clearTimeout(refTimer);
+    load(LIST + "?t=" + Math.floor(Date.now() / 300000), function (t) {
+      var ok = use(t);
+      if (ok) { put("tv-list", t); listAt = clock(); if (!ready) begin(); }
+      refTimer = setTimeout(refresh, ok ? 6 * 3600000 : 60000);
+      if (cb) cb(ok);
+    });
+  }
+
+  /* ---------- Verilişlər proqramı ---------- */
+  var epg = {}, epgAt = 0, gsrc = "", gmap = {}, gsay = {}, gTimer = null, gAsked = false;
+  var KIND = { "х/ф": "Film: ", "т/с": "Serial: ", "м/ф": "Cizgi filmi: ", "м/с": "Cizgi filmi: ", "д/ф": "Sənədli: ", "д/с": "Sənədli: " };
+  function config(t) { // guide.txt: mənbə, uyğunluq və tərcümələr uzaqdan dəyişə bilir
+    var L = String(t || "").split(/\r?\n/), i, p, a = "", m = {}, y = {};
+    for (i = 0; i < L.length; i++) { p = L[i].split("|"); if (p[0] === "src" && !a) a = p[1]; else if (p[0] === "map" && p[2]) m[p[1]] = p[2]; else if (p[0] === "say" && p[2]) y[p[1].toLowerCase()] = p[2]; }
+    if (!/^https:\/\//.test(a)) return false;
+    gsrc = a; gmap = m; gsay = y; return true;
+  }
+  function title(s, az) {
+    s = s.replace(/^\W*⋗\s*/, "");
+    var m = /^(\S{1,2}\/\S)\s+(.*)$/.exec(s), k = m && KIND[m[1].toLowerCase()];
+    if (k) s = k + m[2];
+    return az && gsay.hasOwnProperty(s.toLowerCase()) ? gsay[s.toLowerCase()] : s;
+  }
+  function readGuide() {
+    var t = BOX && BOX.guideText ? String(BOX.guideText() || "") : "", L = t.split("\n"), e = {}, i, p, k;
+    if (L.length < 2) return;
+    epgAt = +L[0] || 0;
+    for (i = 1; i < L.length; i++) { p = L[i].split("\t"); if (p.length === 4) (e[p[0]] || (e[p[0]] = [])).push([+p[1] * 60000, +p[2] * 60000, title(p[3], /\.az$/.test(p[0]))]); }
+    for (k in e) if (e.hasOwnProperty(k)) e[k].sort(function (a, b) { return a[0] - b[0]; });
+    epg = e; draw(); drawBar();
+  }
+  function shows(c, n) { // indi gedən və sonrakılar
+    var a = c && c.tv ? epg[gmap[c.tv] || c.tv] : null, t = Date.now(), o = [], i;
+    if (a) for (i = 0; i < a.length && o.length < n; i++) if (a[i][1] > t) o.push(a[i]);
+    return o;
+  }
+  function onNow(c) { var a = shows(c, 1); return a.length && a[0][0] <= Date.now() ? a[0] : null; }
+  function guide(force) {
+    clearTimeout(gTimer); gTimer = setTimeout(guide, 3600000);
+    if (!BOX || !BOX.guide || !gsrc) return;
+    var ids = {}, i, j, c, a = [], k;
+    for (i = 0; i < all.length; i++) for (j = 0; j < all[i].list.length; j++) { c = all[i].list[j]; if (c.tv) ids[gmap[c.tv] || c.tv] = 1; }
+    for (k in ids) if (ids.hasOwnProperty(k)) a.push(k);
+    BOX.guide(gsrc, a.join(","), force === true);
+  }
+  function guideConfig() {
+    config(get("tv-guide")) || load("guide.txt", function (t) { if (!gsrc) { config(t); readGuide(); } });
+    readGuide();
+    load((BOX ? LIST.replace("all.m3u", "") : "") + "guide.txt?t=" + Math.floor(Date.now() / 300000), function (t) { if (config(t)) { put("tv-guide", t); readGuide(); } });
+    gTimer = setTimeout(guide, 45000); // əvvəl kanal açılsın
+  }
+  window.tvUpdate = function (r) { // 1: yenisi gəldi, 2: bu yenilik üçün APK lazımdır
+    if (r === 1) toast("Proqramın yeni versiyası açılır", 5000); else if (r === 2) toast("Yeni versiya üçün APK-nı yükləmək lazımdır", 8000);
+  };
+  window.tvGuide = function (ok) { if (ok) readGuide(); if (listMsg) { listMsg = ok ? "" : "Verilişlər alınmadı, internet zəifdir"; drawMenu(); } };
+
+  /* ---------- Loqolar: bir dəfə endirilir, aparatda qalır ---------- */
+  var logoDir = "", have = {}, noLogo = {}, busyLogo = "", sinceLogo = 0;
+  function hash(u) { var a = 5381, b = 52711, i, c; for (i = 0; i < u.length; i++) { c = u.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return ("0000000" + a.toString(16)).slice(-8) + ("0000000" + b.toString(16)).slice(-8); }
+  function logoKey(c) { return c.logo ? c.lk || (c.lk = hash(c.logo)) : ""; }
+  function tile(c) {
+    var k = logoKey(c), src = k && have[k] ? logoDir + "/" + k + ".png" : !BOX && c.logo ? c.logo : "";
+    return '<span class="lg">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(c.name.split(/[\s(]/)[0].slice(0, 6))) + "</span>";
+  }
+  function fetchLogo() { // əvvəl ekranda görünənlər, sonra qalanları yavaş-yavaş
+    if (!BOX || !BOX.logo || busyLogo || phase !== "play" || frozen || stallsIn(60000)) return;
+    sinceLogo++;
+    var want = [], i, j, k, f;
+    if (open && cats[cat]) { f = Math.max(0, idx - ROWS); want = cats[cat].list.slice(f, f + 2 * ROWS); }
+    else if (sinceLogo < 4) return;
+    else for (i = 0; i < all.length; i++) want = want.concat(all[i].list);
+    for (j = 0; j < want.length; j++) { k = logoKey(want[j]); if (k && !have[k] && !noLogo[k]) { busyLogo = k; sinceLogo = 0; BOX.logo(k, want[j].logo); return; } }
+  }
+  window.tvLogo = function (k, ok) { if (k === busyLogo) busyLogo = ""; if (ok) { have[k] = 1; draw(); if (open) fetchLogo(); } else noLogo[k] = 1; };
+  function readLogos() { var L = BOX && BOX.logoList ? String(BOX.logoList()).split("\n") : [], i; logoDir = L[0] || ""; for (i = 1; i < L.length; i++) have[L[i]] = 1; }
+
+  /* ---------- Ekran ---------- */
+  function draw() {
+    vis(panel, open); vis($("info"), open && !menuOn);
+    if (!open || !cats.length) return;
+    var list = cats[cat].list, f = idx - Math.floor(ROWS / 2), h = "", i, c, s, live, p;
+    if (f > list.length - ROWS) f = list.length - ROWS;
+    if (f < 0) f = 0;
+    html($("cat"), '<i data-k="37">&#9664;</i><i data-k="39">&#9654;</i>' + (FLAG.hasOwnProperty(cats[cat].name) ? '<img src="flags/' + FLAG[cats[cat].name] + '.svg" alt="">' : "") + "<b>" + esc(cats[cat].name) + "</b><em>" + (idx + 1) + " / " + list.length + "</em>");
+    for (i = f; i < list.length && i < f + ROWS; i++) {
+      c = list[i]; live = now && now.id === c.id && phase === "play"; s = live ? "indi gedir" : "";
+      p = onNow(c);
+      h += '<div class="row' + (p ? " two" : "") + (i === idx ? " sel" : "") + '" data-i="' + i + '"><span class="n">' + c.no + "</span>" + tile(c) + (s ? '<span class="s' + (live ? " live" : "") + '">' + s + "</span>" : "") +
+        "<b>" + esc(c.name) + (favs.indexOf(c.id) >= 0 ? '<span class="f">&#9733;</span>' : "") + "</b>" + (p ? "<p>" + esc(p[2]) + "</p>" : "") + "</div>";
+    }
+    html($("list"), h); html($("topnet"), net()); drawInfo(list[idx]);
+  }
+  function part(p) { return '<div class="pg"><u style="width:' + Math.max(2, Math.min(100, Math.round((Date.now() - p[0]) / (p[1] - p[0]) * 100))) + '%"></u></div>'; }
+  function drawInfo(c) {
+    var a = shows(c, 6), h = tile(c) + "<h4>" + esc(c.name) + "</h4>", i, on;
+    for (i = 0; i < a.length; i++) { on = a[i][0] <= Date.now(); h += '<div class="p' + (on ? " now" : "") + '"><i>' + clock(a[i][0]) + "</i>" + esc(a[i][2]) + "</div>" + (on ? part(a[i]) : ""); }
+    html($("info"), h + (a.length ? "" : '<div class="p" style="padding:0">Bu kanalın veriliş cədvəli yoxdur</div>'));
+  }
+  function drawBar() {
+    var on = barOn && !!now && !open && !menuOn;
+    vis(bar, on);
+    if (!on) return;
+    var a = shows(now, 2), p = a.length && a[0][0] <= Date.now() ? a[0] : null, nx = p ? a[1] : a[0], where = esc(cats[nowCat] ? cats[nowCat].name : now.g) + (sleepAt ? " &nbsp;·&nbsp; Yuxu taymeri " + clock(sleepAt) : "");
+    bar.className = a.length ? "three" : "";
+    html(bar, '<div class="no">' + now.no + '</div><div class="r"><div class="ck">' + clock() + "</div>" + net() + '</div><div class="t">' + esc(now.name) + "</div>" +
+      (a.length ? '<div class="m">' + (p ? "İndi: <b>" + esc(p[2]) + "</b>" : where) + '</div><div class="m">' + (nx ? "Sonra " + clock(nx[0]) + ": " + esc(nx[2]) : where) + "</div>" : '<div class="m">' + where + "</div>") + (p ? part(p) : ""));
+  }
+  function showBar(ms) { clearTimeout(barTimer); barOn = true; drawBar(); barTimer = setTimeout(function () { barOn = false; drawBar(); }, ms); }
+  var cardHtml = "";
+  function setCard(title, text, busy, noNet) { cardHtml = title ? (busy ? '<div class="sp"></div>' : "") + "<h2>" + title + "</h2>" + (text ? "<p>" + text + "</p>" : "") + (noNet ? "" : "@") : ""; drawCard(); }
+  function drawCard() {
+    var on = !!cardHtml && !open && !menuOn && phase !== "play";
+    vis(card, on);
+    if (!on) return;
+    var p = cardHtml.split("@");
+    if (card._c !== cardHtml) { card._c = cardHtml; card.innerHTML = p[0] + (p.length > 1 ? '<div id="cnet"></div>' : ""); }
+    if (p.length > 1) html($("cnet"), net());
+  }
+  function toast(s, ms) { clearTimeout(pillTimer); html(pill, s); pill.style.top = open ? "auto" : ""; pill.style.bottom = open ? "5vh" : ""; vis(pill, true); pillTimer = setTimeout(function () { pillTimer = null; vis(pill, false); }, ms || 4000); }
+  function weak(on) { // görüntü donubsa küçük xəbər
+    if (pillTimer) return;
+    on = on && !open && !menuOn;
+    if (on) { html(pill, "İnternet zəifdir, yüklənir" + net()); pill.style.top = pill.style.bottom = ""; }
+    vis(pill, on);
+  }
+
+  /* ---------- Pleyer ---------- */
+  function stop() {
+    clearTimeout(goTimer); clearTimeout(reprobe);
+    if (BOX) BOX.stop();
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    v.onplaying = v.onerror = v.onended = null;
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+    lastPos = -1; moved = 0; frozen = 0; buffering = false; weak(false);
+  }
+  function eco() { return quality === "eco" || (quality === "auto" && autoEco); }
+  function cap() { // son 20 saniyənin ortasına görə
+    var n = 0, k = 0, i; for (i = Math.max(0, samples.length - 20); i < samples.length; i++) { k += samples[i]; n++; }
+    return Math.max(500, Math.min(1500, n ? Math.round(k / n * 0.8) : 900));
+  }
+  function ways() {
+    var w = BOX ? ["box"] : [], js = window.Hls && window.Hls.isSupported();
+    if (!BOX && v.canPlayType("application/vnd.apple.mpegurl")) w.push("native");
+    if (js) w.push("js");
+    return w.length ? w : ["native"];
+  }
+  function playing() {
+    phase = "play"; now.way = how; tries = 0; skips = 0; netDown = false;
+    setCard(""); draw(); showBar(5000);
+  }
+  function go() {
+    var t = ++token, w = ways();
+    stop(); phase = "load"; waited = 0;
+    how = now.way && w.indexOf(now.way) >= 0 ? (tries % 2 && w.length > 1 ? w[1 - w.indexOf(now.way)] : now.way) : w[tries % w.length];
+    document.documentElement.className = how === "box" ? "box" : "";
+    setCard(tries ? "Yenidən cəhd edirik" : "", tries ? esc(now.name) + " · cəhd " + tries : "", true);
+    draw();
+    if (how === "box") {
+      window.tvEvent = function (id, name) {
+        if (id !== t || t !== token) return;
+        if (name === "playing") playing();
+        else if (name === "wait") buffering = true;
+        else if (name === "flow") buffering = false;
+        else lost();
+      };
+      BOX.play(now.url, t, eco() ? cap() : 0);
+      return;
+    }
+    v.onplaying = function () { if (t === token && phase === "load") playing(); };
+    v.onerror = function () { if (t === token && how === "native") lost(); };
+    v.onended = function () { if (t === token) lost(); };
+    if (how === "native") v.src = now.url;
+    else {
+      var H = window.Hls, low = eco(), max = cap() * 1000;
+      hls = new H({ maxBufferLength: 60, maxMaxBufferLength: 120, backBufferLength: 10, liveSyncDurationCount: 4, abrEwmaDefaultEstimate: 800000, startLevel: low ? 0 : -1 });
+      hls.on(H.Events.MANIFEST_PARSED, function (e, d) {
+        if (!low || !hls) return;
+        var b = 0, i; for (i = 0; i < d.levels.length; i++) if (d.levels[i].bitrate <= max) b = i;
+        hls.autoLevelCapping = b;
+      });
+      hls.on(H.Events.FRAG_LOADED, function (e, d) { var s = d.frag.stats, ms = s.loading.end - s.loading.start; if (!BOX && ms > 0) sample(Math.round(s.loaded * 8 / ms)); });
+      hls.on(H.Events.ERROR, function (e, d) { if (d.fatal && t === token) { if (d.type === H.ErrorTypes.MEDIA_ERROR && phase === "play") hls.recoverMediaError(); else lost(); } });
+      hls.loadSource(now.url); hls.attachMedia(v);
+    }
+    var p = v.play();
+    if (p && p["catch"]) p["catch"](function (e) { if (e && e.name === "NotAllowedError" && t === token) { phase = "pause"; setCard("Başlamaq üçün OK basın", "", false, true); } });
+  }
+
+  // Kanal açılmadı və ya kəsildi: səbəbini yoxlayıb özü yenidən cəhd edir
+  function lost() {
+    if (phase !== "load" && phase !== "play") return;
+    var t = ++token, was = phase;
+    stop(); phase = "wait"; tries++;
+    setCard(was === "play" ? "Bağlantı kəsildi" : "Kanal hələ açılmadı", esc(now.name) + " · yoxlayırıq", true); draw();
+    probe(t);
+  }
+  function probe(t) {
+    var done = false;
+    function answer(netOk, st) {
+      if (done || t !== token || phase !== "wait") return;
+      done = true; clearTimeout(reprobe);
+      if (!netOk) {
+        netDown = true; tries = 0;
+        setCard("İnternet kəsilib", "Qayıdan kimi " + esc(now.name) + " özü açılacaq", true);
+        reprobe = setTimeout(function () { if (t === token) probe(t); }, 4000);
+        return;
+      }
+      if (netDown) { netDown = false; go(); return; }
+      if (tries >= 2 && (st === -2 || st === 401 || st === 403 || st === 404 || st === 410 || st === 451)) { closed(t); return; }
+      setCard(tries >= 5 ? "Kanal cavab vermir" : "Yenidən cəhd edirik", tries >= 5 ? "Cəhd davam edir. Başqa kanal: &#9650; &#9660;" : esc(now.name) + " · cəhd " + tries, true);
+      goTimer = setTimeout(function () { if (t === token) go(); }, [500, 2000, 4000, 6000, 10000, 15000][Math.min(tries - 1, 5)]);
+    }
+    window.tvCheck = function (id, netOk, st) { if (id === t) answer(netOk, st); };
+    if (BOX) { BOX.check(now.url, t); reprobe = setTimeout(function () { answer(false, 0); }, 30000); }
+    else setTimeout(function () { answer(navigator.onLine !== false, 0); }, 300);
+  }
+  // İnternet var, amma kanalın öz serveri bağlayıb
+  function closed(t) {
+    phase = "dead"; draw();
+    if (dir && skips < 8) {
+      skips++; setCard("Bu kanal indi bağlıdır", "Növbətiyə keçirik", false, true);
+      goTimer = setTimeout(function () { if (t === token && !open && !menuOn) zap(dir, true); }, 1500);
+    } else {
+      setCard("Bu kanal indi bağlıdır", "Başqasını seçin: &#9650; &#9660;", false, true);
+      goTimer = setTimeout(function () { if (t === token) { tries = 0; go(); } }, 60000);
+    }
+  }
+
+  function play(c, cI, iI, d, delay) {
+    if (now && now.id !== c.id) prev = { id: now.id, cat: cats[nowCat].name };
+    now = c; nowCat = cI; nowIdx = iI; dir = d; tries = 0; netDown = false; stalls = []; token++;
+    put("tv-last", c.id); put("tv-lastcat", cats[cI].name);
+    if (BOX) BOX.awake(true);
+    stop(); phase = "load"; waited = 0; setCard(""); draw(); showBar(12000);
+    if (delay) goTimer = setTimeout(go, delay); else go(); // ▲▼ tez-tez basılanda hər kanalı yükləmir
+  }
+  function zap(d, auto) {
+    var ci = nowCat, l = cats[ci].list, i = nowIdx + d;
+    if (i < 0 || i >= l.length) { if (!cats[ci].fav) { ci = (ci + d + cats.length) % cats.length; if (cats[ci].fav) ci = (ci + d + cats.length) % cats.length; } l = cats[ci].list; i = d > 0 ? 0 : l.length - 1; }
+    if (!auto) skips = 0;
+    cat = ci; idx = i; play(l[i], ci, i, d, 400);
+  }
+  function zapFav(d) {
+    var l, i, k;
+    if (!now || !cats[0].fav) { toast('Sevimli kanal yoxdur. <svg class="k" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="3" fill="none"/></svg> düyməsi ilə əlavə edin', 5000); return; }
+    l = cats[0].list; k = -1; for (i = 0; i < l.length; i++) if (l[i].id === now.id) k = i;
+    i = k < 0 ? (d > 0 ? 0 : l.length - 1) : (k + d + l.length) % l.length;
+    cat = 0; idx = i; skips = 0; play(l[i], 0, i, d, 400);
+  }
+  function recall() {
+    var c = prev && byId(prev.id), p = c && spot(c, prev.cat);
+    if (!p) { toast("Hələ əvvəlki kanal yoxdur"); return; }
+    open = false; cat = p[0]; idx = p[1]; play(cats[cat].list[idx], cat, idx, 0);
+  }
+  function resume() { if (BOX) BOX.awake(true); if (sleepAt && sleepAt <= Date.now()) { sleepAt = 0; sleepMin = 0; } tries = 0; showBar(12000); go(); }
+  function rest(ph, title, text) { token++; stop(); phase = ph; setCard(title, text, false, true); draw(); }
+
+  function sample(k) { samples.push(k); if (samples.length > 30) samples.shift(); }
+  // Hər saniyə: sürət, şəbəkə, görüntünün yeri
+  function tick(k, l, pos) {
+    var back = l && !link, quiet;
+    if (k >= 0) sample(k);
+    link = l;
+    if (!now) return;
+    if (how !== "box") pos = Math.round(v.currentTime * 1000);
+    quiet = samples.length ? peak(5) < 60 : false;
+    if (back && phase === "wait") { netDown = false; tries = 0; go(); }
+    else if (phase === "load") {
+      waited++;
+      if (waited === 4 && !cardHtml) setCard("Açılır", "", true);
+      if ((waited >= 20 && quiet) || waited >= 45) lost();
+    } else if (phase === "play") {
+      if (pos >= 0 && pos !== lastPos) { moved++; lastPos = pos; frozen = 0; buffering = false; }
+      else if (moved > 3 || buffering) {
+        frozen++;
+        if (frozen === 3) {
+          stalls.push(Date.now());
+          if (quality === "auto" && !autoEco && stallsIn(180000) >= 3) { autoEco = true; go(); return tickDraw(); }
+        }
+        if ((frozen >= 15 && quiet) || frozen >= 30) lost();
+      }
+      weak(phase === "play" && frozen >= 3);
+    }
+    if (sleepAt) {
+      if (Date.now() >= sleepAt && phase !== "sleep") { rest("sleep", "Gecəniz xeyrə", "Baxmağa davam etmək üçün OK"); sleepAt = 0; sleepMin = 0; if (BOX) BOX.awake(false); }
+      else if (!sleepWarned && sleepAt - Date.now() < 60000) { sleepWarned = true; toast("Yuxu taymeri: 1 dəqiqədən sonra sönəcək", 8000); }
+    }
+    tickDraw();
+  }
+  var lastMin = "";
+  function tickDraw() {
+    var m = clock(); drawBar(); drawCard();
+    if (open) { html($("topnet"), net()); if (m !== lastMin) draw(); }
+    lastMin = m; fetchLogo();
+    if (phase === "play" && !open && !menuOn && !askOn && BOX && BOX.auto && !get("tv-ask") && ++askTick === 10 && BOX.auto() === 2) ask(true);
+  }
+  window.tvTick = tick;
+  window.tvLight = function (id, kbps) { if (id === token && kbps > 0 && autoEco && quality === "auto") toast("Görüntü donmasın deyə keyfiyyət azaldıldı", 6000); };
+  if (!BOX) setInterval(function () { tick(-1, navigator.onLine !== false, -1); }, 1000);
+
+  /* ---------- Menyu ---------- */
+  var QN = { auto: "Avtomatik (donanda özü azaldır)", eco: "Qənaət (zəif internet üçün)", high: "Həmişə yüksək" };
+  function target() { return menuFrom && cats[cat] ? cats[cat].list[idx] : now; }
+  var menuFrom = false;
+  function items() {
+    var c = target(), has = c && favs.indexOf(c.id) >= 0, a = [];
+    if (c) a.push([has ? "Sevimlilərdən çıxar" : "Sevimlilərə əlavə et", esc(c.name), function () {
+      var i = favs.indexOf(c.id); if (i >= 0) favs.splice(i, 1); else favs.push(c.id);
+      put("tv-fav", JSON.stringify(favs)); rebuild();
+      closeMenu(); toast(esc(c.name) + (i >= 0 ? " sevimlilərdən çıxarıldı" : " sevimlilərə əlavə edildi"));
+    }]);
+    if (now) a.push(["Kanalı yenidən aç", esc(now.name), function () { closeMenu(); show(false); skips = 0; resume(); }]);
+    a.push(["İnternet sürətini yoxla", speedText, test]);
+    a.push(["Keyfiyyət", QN[quality], function (d) { var k = ["auto", "eco", "high"], i = (k.indexOf(quality) + (d || 1) + 3) % 3; quality = k[i]; autoEco = false; put("tv-q", quality); changed = true; }]);
+    a.push(["Ekran", fill ? "Tam doldur" : "Kanalın öz ölçüsü", function () { fill = !fill; put("tv-fill", fill ? "1" : "0"); setFill(); }]);
+    a.push(["Yuxu taymeri", sleepAt ? sleepMin + " dəqiqə (saat " + clock(sleepAt) + ")" : "Söndürülüb", function (d) {
+      var k = [0, 30, 60, 90, 120], i = (k.indexOf(sleepMin) + (d || 1) + 5) % 5; sleepMin = k[i]; sleepAt = sleepMin ? Date.now() + sleepMin * 60000 : 0; sleepWarned = false;
+    }]);
+    if (BOX && BOX.auto) { var st = BOX.auto(); a.push(["Özü açılsın", st === 1 ? "Açıqdır: aparat yananda özü açılır" : st === 2 ? "İcazə lazımdır: OK basın" : "Söndürülüb", function () {
+      if (st === 1) BOX.setAuto(false); else { BOX.setAuto(true); if (BOX.auto() === 2) allow(); }
+    }]); }
+    a.push(["Yenilə", listMsg || (listAt ? "Siyahı " + listAt : "Yadda saxlanan siyahı") + (epgAt ? ", verilişlər " + clock(epgAt) : ""), function () {
+      listMsg = "Siyahı, verilişlər və proqram yenilənir"; if (BOX && BOX.update) BOX.update();
+      refresh(function (ok) { if (ok && BOX && BOX.guide && gsrc) guide(true); else listMsg = ok ? "" : "Alınmadı, internet zəifdir"; drawMenu(); });
+    }]);
+    return a;
+  }
+  var changed = false, listMsg = "", askOn = false, askTick = 0;
+  function allow() { if (!BOX.askAuto()) toast("Bu aparatda icazə ekranı tapılmadı", 6000); }
+  function ask(on) { askOn = on; if (on) { put("tv-ask", "1"); $("ask").innerHTML = '<h2>Aparat yananda özü açılsın?</h2><p>OK basanda aparatın ayarları açılacaq. Orada <b>Evdəkilərə Salam</b> üçün icazəni yandırın, sonra Geri düyməsini basın.</p><span class="y" data-k="13">OK: Açılsın</span><span data-k="27">Geri: Sonra</span>'; } vis($("ask"), on); }
+  function drawMenu() {
+    vis(menu, menuOn);
+    if (!menuOn) return;
+    var a = items(), h = "<h3>Menyu</h3>", i, n = 0;
+    if (mi >= a.length) mi = a.length - 1;
+    for (i = 0; i < all.length; i++) n += all[i].list.length;
+    for (i = 0; i < a.length; i++) h += '<div class="it' + (i === mi ? " sel" : "") + '" data-m="' + i + '"><b>' + a[i][0] + "</b><span>" + a[i][1] + "</span></div>";
+    html(menu, h + "<small>" + n + " kanal &nbsp;·&nbsp; versiya " + VER + "</small>");
+  }
+  function openMenu() { menuFrom = open; menuOn = true; mi = 0; changed = false; speedText = phase === "test" ? speedText : "Təxminən 7 saniyə çəkir"; drawMenu(); draw(); drawBar(); drawCard(); weak(false); }
+  function closeMenu() {
+    menuOn = false; drawMenu(); draw();
+    if (phase === "test") endTest(); else if (changed && (phase === "play" || phase === "load")) { tries = 0; go(); }
+    drawCard(); drawBar();
+  }
+  function setFill() { v.className = fill ? "fill" : ""; if (BOX) BOX.fill(fill); }
+  function test() { // sınaq zamanı kanal dayanır ki, ölçü düz olsun
+    if (phase === "test") return;
+    if (!BOX) { speedText = peak(12) < 0 ? "Ölçmək üçün əvvəl kanal açın" : mbit(peak(12)); return; }
+    token++; stop(); phase = "test"; testId++; speedText = "Yoxlanılır"; BOX.speed(testId);
+  }
+  function endTest() { testId++; if (now) { tries = 0; go(); } else phase = ""; }
+  window.tvSpeed = function (id, k, end) {
+    if (id !== testId || phase !== "test") return;
+    speedText = end ? (k < 0 ? "Ölçmək alınmadı, internet çox zəifdir" : mbit(k) + ": " + (k < 1000 ? "çox zəif" : k < 2500 ? "adi keyfiyyətə bəs edir" : k < 6000 ? "HD üçün bəs edir" : "əladır")) : "Yoxlanılır: " + mbit(k);
+    if (end) { phase = ""; endTest(); }
+    drawMenu();
+  };
+
+  /* ---------- Pult ---------- */
+  function show(o) { open = o; if (o) { if (now) { cat = nowCat; idx = nowIdx; } weak(false); } draw(); drawBar(); drawCard(); }
+  function choose() {
+    var c = cats[cat].list[idx]; open = false; skips = 0;
+    if (now && now.id === c.id && phase === "play") { nowCat = cat; nowIdx = idx; draw(); showBar(5000); return; }
+    play(c, cat, idx, 0);
+  }
+  function digit(n) {
+    if (typed.length > 2) typed = "";
+    typed += n; num.innerHTML = typed; vis(num, true);
+    clearTimeout(typeTimer); typeTimer = setTimeout(jump, 2000);
+  }
+  function jump() {
+    var want = +typed, i, j;
+    clearTimeout(typeTimer); typed = ""; vis(num, false);
+    for (i = 0; i < cats.length; i++) if (!cats[i].fav) for (j = 0; j < cats[i].list.length; j++) if (cats[i].list[j].no === want) { cat = i; idx = j; choose(); return; }
+    toast(want + " nömrəli kanal yoxdur");
+  }
+  function key(e) {
+    var k = e.keyCode, n = e.key, len, a;
+    if (!cats.length || !ready) return;
+    if (k === 461 || k === 10009 || n === "GoBack" || n === "BrowserBack") k = 27;
+    if (k === 33 || n === "ChannelUp") k = 427; if (k === 34 || n === "ChannelDown") k = 428;
+    if (n === "MediaPlayPause" || n === "MediaStop") k = 179; if (n === "MediaRewind" || n === "MediaTrackPrevious") k = 177; if (n === "MediaFastForward" || n === "MediaTrackNext") k = 176;
+    if (askOn) { if (k === 13 || k === 32) { ask(false); allow(); } else if (k === 27 || k === 8) ask(false); }
+    else if (menuOn) {
+      a = items();
+      if (k === 38 || k === 40) mi = (mi + (k === 38 ? -1 : 1) + a.length) % a.length;
+      else if (k === 13 || k === 32 || k === 39) a[mi][2](1);
+      else if (k === 37) { if (/^(Keyfiyyət|Ekran|Yuxu)/.test(a[mi][0])) a[mi][2](-1); }
+      else if (k === 27 || k === 93 || k === 8) closeMenu();
+      drawMenu();
+    }
+    else if (k >= 48 && k <= 57) digit(k - 48);
+    else if (k >= 96 && k <= 105) digit(k - 96);
+    else if (k === 93) openMenu();
+    else if (k === 8) { if (typed) { typed = typed.slice(0, -1); num.innerHTML = typed; if (!typed) { clearTimeout(typeTimer); vis(num, false); } } else recall(); }
+    else if (open) {
+      len = cats[cat].list.length;
+      if (k === 38 || k === 40) idx = (idx + (k === 38 ? -1 : 1) + len) % len;
+      else if (k === 427 || k === 177) idx = Math.max(0, idx - ROWS);
+      else if (k === 428 || k === 176) idx = Math.min(len - 1, idx + ROWS);
+      else if (k === 37 || k === 39) { cat = (cat + (k === 37 ? -1 : 1) + cats.length) % cats.length; idx = now && nowCat === cat ? nowIdx : 0; }
+      else if (k === 13 || k === 32) { if (typed) jump(); else choose(); e.preventDefault(); return; }
+      else if (k === 27) { if (now) show(false); }
+      draw();
+    }
+    else if (k === 38 || k === 427) zap(-1);
+    else if (k === 40 || k === 428) zap(1);
+    else if (k === 177) zapFav(-1);
+    else if (k === 176) zapFav(1);
+    else if (k === 179) { if (phase === "pause") resume(); else if (now) rest("pause", "Fasilə", "Davam etmək üçün OK"); }
+    else if (k === 13 || k === 32) { if (typed) jump(); else if (phase === "pause" || phase === "sleep") resume(); else show(true); }
+    else if (k === 457) showBar(6000);
+    else if (k === 37 || k === 39 || k === 27) show(true);
+    else return;
+    e.preventDefault();
+  }
+  document.addEventListener("keydown", key);
+  window.tvKey = function (k) { key({ keyCode: k, key: "", preventDefault: function () {} }); };
+  window.tvPause = function () { if (phase === "test") testId++; if (now && phase !== "pause" && phase !== "sleep") { token++; stop(); phase = "away"; } };
+  window.tvResume = function () { if (BOX && BOX.auto && get("tv-ask") === "1" && BOX.auto() === 1) { put("tv-ask", "2"); toast("Hazırdır: aparat yananda özü açılacaq", 6000); } if (menuOn) drawMenu(); if (now && phase !== "pause") resume(); };
+
+  function attr(t, a) { while (t && t.getAttribute) { if (t.getAttribute(a) !== null) return +t.getAttribute(a); t = t.parentNode; } return -1; }
+  document.addEventListener("click", function (e) { // siçan rejimi
+    if (!ready) return;
+    var m = attr(e.target, "data-m"), i = attr(e.target, "data-i"), k = attr(e.target, "data-k");
+    if (askOn) { if (k >= 0) window.tvKey(k); }
+    else if (menuOn) { if (m >= 0) { mi = m; window.tvKey(13); } else if (!menu.contains(e.target)) { closeMenu(); } }
+    else if (k >= 0) window.tvKey(k);
+    else if (i >= 0) { idx = i; choose(); }
+    else if (!panel.contains(e.target)) { if (phase === "pause" || phase === "sleep") resume(); else if (now || !open) show(!open); }
+  });
+  document.addEventListener("wheel", function (e) { if (open || menuOn) window.tvKey(e.deltaY > 0 ? 40 : 38); });
+  if (!BOX) try { window.history.pushState(1, ""); window.addEventListener("popstate", function () { window.history.pushState(1, ""); window.tvKey(27); }); } catch (e) {}
+
+  /* ---------- Başlanğıc: yaddaşdakı siyahı ilə dərhal açılır, təzəsi arxada gəlir ---------- */
+  var begun = false;
+  function begin() {
+    if (begun) return; begun = true;
+    var c = byId(get("tv-last") || ""), p = c && spot(c, get("tv-lastcat"));
+    if (p) { cat = p[0]; idx = p[1]; } else { cat = cats[0].fav && cats.length > 1 ? 1 : 0; idx = 0; }
+    setTimeout(function () { ready = true; vis(splash, false); setFill(); if (BOX) choose(); else show(true); if (BOX && BOX.alive) BOX.alive(); }, Math.max(0, 1800 - (Date.now() - born)));
+  }
+  function first() {
+    if (use(get("tv-list"))) begin();
+    else if (BOX) load("all.m3u", function (t) { if (use(t)) begin(); });
+    refresh(function (ok) { if (!ok && !cats.length) $("msg").innerHTML = "İnternet gözlənilir. Qayıdanda özü açılacaq"; });
+  }
+  readLogos(); first(); guideConfig();
+})();
+</script>
+</body>
+</html>
