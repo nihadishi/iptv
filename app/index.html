@@ -124,7 +124,7 @@ svg { display: inline-block; vertical-align: middle; }
 <script>
 (function () {
   "use strict";
-  var BOX = window.TVBox || null, ROWS = 7, VER = "3.3.1";
+  var BOX = window.TVBox || null, ROWS = 7, VER = "3.3.2";
   var LIST = BOX ? "https://raw.githubusercontent.com/nihadishi/iptv/main/all.m3u" : "all.m3u";
   var LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 8 6 46c-3 2.600-1.200 7.500 2.800 7.500H15V84c0 4.400 3.600 8 8 8h54c4.400 0 8-3.600 8-8V53.500h6.200c4 0 5.800-4.900 2.800-7.500z" fill="#e0562b"/><path d="M41 45.500v28a3 3 0 0 0 4.600 2.500l22-14a3 3 0 0 0 0-5l-22-14a3 3 0 0 0-4.600 2.500z" fill="#fff6ea"/></svg>';
   var NAMES = {
@@ -136,7 +136,7 @@ svg { display: inline-block; vertical-align: middle; }
     "WildEarth": "Vəhşi təbiət", "Space Live powered by sen": "Kosmosdan canlı", "History Hit": "Tarix", "Stingray Flashback 70's": "70-ci illərin mahnıları",
     "Stingray Everything '80s": "80-ci illərin mahnıları", "Stingray Jukebox Oldies": "Köhnə hitlər", "Stingray Classica": "Klassik musiqi", "Stingray Naturescape": "Təbiət mənzərələri"
   };
-  var FAV = "Sevimlilər";
+  var FAV = "Sevimlilər", TOP = "Seçilmiş";
   var FLAG = { "Azərbaycan": "az", "Türk": "tr", "Rus": "ru", "Gürcü": "ge", "Ukrayna": "ua", "Hindistan": "in", "Ərəb": "arab" };
   function $(id) { return document.getElementById(id); }
   var v = $("v"), panel = $("panel"), bar = $("bar"), num = $("num"), splash = $("splash"), card = $("card"), pill = $("pill"), menu = $("menu");
@@ -209,17 +209,33 @@ svg { display: inline-block; vertical-align: middle; }
   function rebuild() {
     var nc = cats[nowCat] && cats[nowCat].name, sc = cats[cat] && cats[cat].name, sel = cats[cat] && cats[cat].list[idx], f = [], i, c, p;
     for (i = 0; i < favs.length; i++) if ((c = byId(favs[i]))) f.push(c);
-    cats = f.length ? [{ name: FAV, list: f, fav: true }].concat(all) : all;
+    cats = all.slice();
+    if (f.length) cats.splice(cats.length && cats[cats.length - 1].name === TOP ? cats.length - 1 : cats.length, 0, { name: FAV, list: f, fav: true });
     if (now) { c = byId(now.id); if (c) now = c; p = spot(now, nc); nowCat = p ? p[0] : 0; nowIdx = p ? p[1] : 0; }
     p = sel && spot(sel, sc); cat = p ? p[0] : 0; idx = p ? p[1] : 0;
     draw();
+  }
+  // "Seçilmiş" sona keçəndə oradan baxılan və sevimlilərə salınan kanallar öz bölməsinə keçir (bir dəfə)
+  function home(id) {
+    var c = id && id.indexOf(TOP + "\n") === 0 ? byId(id) : null, i, j;
+    if (c) for (i = 0; i < all.length; i++) if (all[i].name !== TOP) for (j = 0; j < all[i].list.length; j++) if (all[i].list[j].url === c.url || all[i].list[j].raw === c.raw) return all[i].list[j].id;
+    return id;
+  }
+  function reorder() {
+    if (get("tv-order") || all[0].name === TOP) return;
+    var i, id, f = [], n = now && byId(home(now.id));
+    for (i = 0; i < favs.length; i++) { id = home(favs[i]); if (f.indexOf(id) < 0) f.push(id); }
+    favs = f; put("tv-fav", JSON.stringify(favs));
+    if (get("tv-last")) { id = home(get("tv-last")); if (id !== get("tv-last")) { put("tv-last", id); put("tv-lastcat", id.split("\n")[0]); } }
+    if (n && n.id !== now.id) { n.way = now.way; now = n; cats = all; nowCat = catOf(n.g); nowIdx = cats[nowCat].list.indexOf(n); cat = nowCat; idx = nowIdx; }
+    put("tv-order", "1");
   }
   function use(text) {
     var a;
     if (!text || text.indexOf("#EXTM3U") !== 0) return false;
     if (text === listText) return true;
     a = parse(text); if (!a.length) return false;
-    listText = text; all = a; rebuild(); return true;
+    listText = text; all = a; reorder(); rebuild(); return true;
   }
   function load(u, cb) {
     var x = new XMLHttpRequest(), ended = false;
@@ -475,11 +491,11 @@ svg { display: inline-block; vertical-align: middle; }
     cat = ci; idx = i; play(l[i], ci, i, d, 400);
   }
   function zapFav(d) {
-    var l, i, k;
-    if (!now || !cats[0].fav) { toast('Sevimli kanal yoxdur. <svg class="k" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="3" fill="none"/></svg> düyməsi ilə əlavə edin', 5000); return; }
-    l = cats[0].list; k = -1; for (i = 0; i < l.length; i++) if (l[i].id === now.id) k = i;
+    var l, i, k, n = catOf(FAV);
+    if (!now || n < 0) { toast('Sevimli kanal yoxdur. <svg class="k" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="3" fill="none"/></svg> düyməsi ilə əlavə edin', 5000); return; }
+    l = cats[n].list; k = -1; for (i = 0; i < l.length; i++) if (l[i].id === now.id) k = i;
     i = k < 0 ? (d > 0 ? 0 : l.length - 1) : (k + d + l.length) % l.length;
-    cat = 0; idx = i; skips = 0; play(l[i], 0, i, d, 400);
+    cat = n; idx = i; skips = 0; play(l[i], n, i, d, 400);
   }
   function recall() {
     var c = prev && byId(prev.id), p = c && spot(c, prev.cat);
@@ -672,7 +688,7 @@ svg { display: inline-block; vertical-align: middle; }
   function begin() {
     if (begun) return; begun = true;
     var c = byId(get("tv-last") || ""), p = c && spot(c, get("tv-lastcat"));
-    if (p) { cat = p[0]; idx = p[1]; } else { cat = cats[0].fav && cats.length > 1 ? 1 : 0; idx = 0; }
+    if (p) { cat = p[0]; idx = p[1]; } else { cat = 0; idx = 0; }
     setTimeout(function () { ready = true; vis(splash, false); setFill(); if (BOX) choose(); else show(true); if (BOX && BOX.alive) BOX.alive(); }, Math.max(0, 1800 - (Date.now() - born)));
   }
   function first() {
